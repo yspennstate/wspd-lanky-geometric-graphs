@@ -1,0 +1,741 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,graphicx,caption}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{problem}{Problem}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\title{Well-separated pair decompositions of optimal size\\ for low-density and lanky geometric graphs}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{27 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gudmundsson asked whether low-density geometric graphs, under the shortest-path metric, admit well-separated pair decompositions of linear size. In the plane they do; in dimension $d\ge3$ they need not. We prove that for every fixed dimension $d\ge2$, every connected $\tau$-lanky geometric graph on $n$ vertices in $\R^d$, and hence every $\tau$-low-density graph, has an $s$-well-separated pair decomposition with $O_d(\tau^{2/d}s^2\log(2+s)\,n^{2-2/d})$ pairs. In the plane this is $O(\tau s^2\log(2+s)\,n)$, and it is best possible up to a constant factor when $s,\tau$ are large and $n\ge\tau s^4$. In higher dimensions the dependence on $n$ and $\tau$ is best possible, and that on $s$ is best possible up to a logarithm. The upper bound adapts the path-reservation argument of de Berg, Gudmundsson and Wong for unit-disk graphs. There the number of net points near one net point is bounded; here it is not, and we bound instead the number of net points in one cube by the number of vertices they reserve.
+\end{abstract}
+
+\section{Introduction}\label{sec:s1}
+
+\subsection{The question}
+A well-separated pair decomposition describes all $\binom n2$ distances of a finite metric space by a short list of pairs of clusters. For shortest-path metrics of general graphs no short list exists: a star with unit edges needs a quadratic number of pairs. Gudmundsson and Wong \cite{GW} studied the class of low-density geometric graphs, proposed as a model of road networks, and obtained $O(n\lambda^2\varepsilon^{-4}\log n)$ pairs for separation $1/\varepsilon$ and density $\lambda$ in the plane. In the concluding section of \cite[Section~7, p.~31]{GW} they ask:
+\begin{quote}
+``Can the size of a well-separated pair decomposition or the size of an approximate distance oracle be improved to $O(n)$, for low density graphs?''
+\end{quote}
+Gudmundsson also posed the problem at Dagstuhl Seminar 25201 \cite[Section~5.8.1, p.~84]{D}:
+\begin{quote}
+``Improve the size of the WSPDs for low density graphs. No non-trivial lower bound is known. Can we close the gap between $\Omega(n)$ and $O(n\log n)$? Unit disk graphs (UDG) have the same bounds. Even subgraphs of a grid graph would be interesting (or even a tree in a grid graph). In dimensions greater than 2 the lower bound for the WSPD for UDG is $\Omega(n^{2-2/d})$.''
+\end{quote}
+
+\subsection{Definitions and results}\label{sec:s1def}
+\leavevmode\phantomsection\label{def:G}Let $d\ge2$. A \emph{geometric graph} $G=(V,E)$ has $n=|V|$ distinct points of $\R^d$ as vertices, and each edge $e=uv$ is the segment from $u$ to $v$ with weight $\ell(e)=\|u-v\|$, the Euclidean length. Edges may cross, and crossings are not vertices. We always take $G$ finite and connected, and $\delta_G(u,v)$ is the shortest-path distance. Thus $\delta_G(u,v)\ge\|u-v\|$. Balls are closed Euclidean balls.
+
+\leavevmode\phantomsection\label{def:lanky}Following \cite[Definitions~5 and~6]{GW}, $G$ is \emph{$\lambda$-low-density} if every ball of every radius $\rho>0$ meets at most $\lambda$ edges of length at least $\rho$. It is \emph{$\tau$-lanky} if for every $\rho>0$ and every ball of radius $\rho$ centred at a vertex, at most $\tau$ edges of length at least $\rho$ have one endpoint inside the ball and one outside. Every $\lambda$-low-density graph is $\lambda$-lanky. We take $\lambda,\tau\ge1$.
+
+Figure~\ref{fig:lanky} shows the difference between the two notions at one ball.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.3pt}]
+\fill[black!5] (0,0) circle (1.5);
+\draw (0,0) circle (1.5);
+\draw[orange!85!black,very thick,dashed] (-3,0.9)--(3,1.2);
+\draw[orange!85!black,very thick,dashed] (-3,-1.1)--(3,-0.8);
+\draw[orange!85!black,very thick,dashed] (-0.2,-1.2)--(1.1,0.5);
+\draw[blue!80!black,very thick] (0,0)--(2.7,0.15);
+\draw[blue!80!black,very thick] (-0.6,-0.25)--(-2.8,0.15);
+\draw[black!45,very thick] (0.3,1.35)--(0.5,2.1);
+\foreach \p in {(-3,0.9),(3,1.2),(-3,-1.1),(3,-0.8),(-0.2,-1.2),(1.1,0.5),(0,0),(2.7,0.15),(-0.6,-0.25),(-2.8,0.15),(0.3,1.35),(0.5,2.1)}{\node[vtx] at \p {};}
+\draw[<->] (0,0)--(125:1.5);
+\node[left] at (-0.4,0.55) {$\rho$};
+\draw[blue!80!black,very thick] (3.7,0.8)--(4.5,0.8);
+\node[right] at (4.6,0.8) {counted by both};
+\draw[orange!85!black,very thick,dashed] (3.7,0.1)--(4.5,0.1);
+\node[right] at (4.6,0.1) {counted by low density only};
+\draw[black!45,very thick] (3.7,-0.6)--(4.5,-0.6);
+\node[right] at (4.6,-0.6) {shorter than $\rho$: not counted};
+\end{tikzpicture}
+\caption{A ball of radius $\rho$ centred at a vertex, and part of a graph. Lankiness counts only the edges of length at least $\rho$ with exactly one endpoint in the ball: here $2$. Low density counts every edge of length at least $\rho$ that meets the ball, also those passing through it and those with both ends inside: here $5$.}\label{fig:lanky}
+\end{figure}
+
+\leavevmode\phantomsection\label{def:wspd}For disjoint nonempty $A,B\subseteq V$ let $\delta_G(A,B)$ be the smallest distance between a point of $A$ and a point of $B$, and $\diam A$ the largest distance within $A$. An \emph{$s$-well-separated pair decomposition} ($s$-WSPD) is a family of pairs $(A,B)$ with
+\[
+ \delta_G(A,B)\ge s\max\{\diam A,\diam B\}
+\]
+such that every unordered pair $\{u,v\}$ of distinct vertices has $u\in A$, $v\in B$, or the reverse, for some member of the family. If that member is always unique, the decomposition is a \emph{partition}; otherwise it is a \emph{cover}. Our upper bounds give partitions, and our lower bounds apply to covers.
+
+Figure~\ref{fig:pair} shows one pair of such a decomposition, and why a star has no short list.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.9cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.3pt}]
+\fill[blue!18,rounded corners=5pt] (-0.25,-0.25) rectangle (1.25,0.25);
+\fill[red!18,rounded corners=5pt] (-0.25,0.75) rectangle (1.25,1.25);
+\draw (0,0)--(6,0)--(6,1)--(0,1);
+\foreach \x in {0,...,6}{\node[vtx] at (\x,0){};\node[vtx] at (\x,1){};}
+\node[left] at (-0.3,0) {$A$};
+\node[left] at (-0.3,1) {$B$};
+\node at (3,-1.45) {(a) a path bent back on itself};
+\begin{scope}[shift={(10,0.5)}]
+\draw[red!80!black,line width=2.2pt] (45:1.4)--(0,0)--(135:1.4);
+\foreach \a in {0,45,...,315}{\draw (0,0)--(\a:1.4); \node[vtx] at (\a:1.4){};}
+\node[vtx] at (0,0){};
+\node[above right] at (45:1.4) {$u$};
+\node[above left] at (135:1.4) {$v$};
+\node at (0,-1.95) {(b) a star with unit edges};
+\end{scope}
+\end{tikzpicture}
+\caption{Distances are measured along the edges. (a) All edges have length $1$. Here $\delta_G(A,B)=11$ and $\diam A=\diam B=1$, so $(A,B)$ is $s$-well-separated for every $s\le 11$, although the two sets are at Euclidean distance $1$; this one pair stands for four pairs of vertices. (b) Any two leaves are at distance $2$. A side with two leaves has diameter $2$, so for $s>1$ each pair of leaves needs its own member of the decomposition: $28$ members for these eight leaves.}\label{fig:pair}
+\end{figure}
+
+\begin{theorem}\label{thm:upper}
+\leavevmode\phantomsection\label{def:cd}For every $d\ge2$ there is a constant $c_d$ such that the following holds. Every connected $\tau$-lanky geometric graph on $n$ vertices in $\R^d$, and every $s\ge1$, admit a partition $s$-WSPD with at most
+\[
+   c_d\,\tau^{2/d}\,s^2\log(2+s)\;n^{2-2/d}
+\]
+pairs. In the plane this is $O(\tau s^2\log(2+s)\,n)$.
+\end{theorem}
+In words: for fixed separation and lankiness, all $\binom n2$ pairs of vertices can be grouped into a number of pairs of clusters that grows only linearly with $n$ in the plane, and more slowly than $n^2$ in every dimension.
+
+\begin{theorem}\label{thm:lower2}
+There is a constant $c>0$ such that for all $s\ge48$, all $\lambda\ge78$ and all $n\ge\lambda s^4$ there is an $n$-vertex $\lambda$-low-density tree, drawn in the plane without crossings, in which every $s$-WSPD has at least $c\,\lambda s^2\log s\;n$ pairs.
+\end{theorem}
+In words: the planar upper bound cannot be improved by more than a constant factor, even for trees drawn without crossings, once the separation, the density and the number of vertices are large enough.
+
+\begin{theorem}\label{thm:lowerd}
+For every $d\ge2$ there are constants $c'_d>0$, $s_d$, $\lambda_d$ such that for all $s\ge s_d$, $\lambda\ge\lambda_d$ and $n\ge\lambda s^d$ there is a connected $n$-vertex $\lambda$-low-density graph in $\R^d$ in which every $s$-WSPD has at least $c'_d\,\lambda^{2/d}s^2\,n^{2-2/d}$ pairs.
+\end{theorem}
+In words: in $d$ dimensions neither the power of $n$ nor that of the density parameter in Theorem~\ref{thm:upper} can be lowered, so from dimension three on no decomposition of linear size exists for all low-density graphs.
+
+Theorems \ref{thm:upper} and \ref{thm:lower2} show that in the plane, for $s\ge48$, $\lambda\ge78$ and $n\ge\lambda s^4$, the worst-case size over $\lambda$-low-density graphs, and also over $\lambda$-lanky graphs, is $\Theta(\lambda s^2\log s\;n)$. For $d\ge3$ the order in $n$ and in the density parameter is $\lambda^{2/d}n^{2-2/d}$, so linear size is impossible there, and a factor $\log s$ separates the bounds in $s$. Section~\ref{sec:s5} also gives a $(1+\varepsilon)$-approximate distance oracle which in the plane uses linear space, with query time logarithmic in the spread.
+
+\subsection{What was known, and what is new}
+A geometric graph is $c$-packed if the edges inside any ball of radius $r$ have total length at most $cr$. Deryckere, Gudmundsson, van Renssen, Sha and Wong \cite{DGRSW} proved that such graphs have a well-separated pair decomposition of linear size under the graph metric. An edge of length at least $r$ that meets a ball of radius $r$ has length at least $r$ inside the ball of radius $2r$ with the same centre, so a $c$-packed graph is $2c$-low-density. In the plane Theorem~\ref{thm:upper} therefore covers this class as well; in higher dimensions their linear bound does not follow from low density.
+
+Gao \cite[Theorem~1.1]{Gao} and de Berg, Gudmundsson and Wong \cite[Theorem~1(i)]{BGW} recently proved linear bounds for weighted unit-disk graphs. Unit-disk graphs can have vertices of arbitrarily large degree at one scale, so they are not low-density in general, and a low-density graph need not be a unit-disk graph. The paper \cite{BGW} shows that $\Theta(n\varepsilon^{-2}\log(1/\varepsilon))$ is the right order for connected unit-disk graphs, and it still records an $O(n\log n)$ bound for low-density graphs with fixed separation. For subgraphs of the integer grid, a preprint of 18 December 2026 states $O(\varepsilon^{-2}n\log n)$ pairs on $n$ vertices in a dynamic setting \cite[Theorem~1]{dyn}.
+
+The method here is close to \cite{BGW}, and we list what is taken from where.
+\begin{itemize}
+\item The reduction to counting close pairs in a hierarchy of nets is from Har-Peled, Raichel and Robson \cite{HRR}; see also \cite[Section~2.1]{BGW}.
+\item Reserving short prefixes of shortest paths from the largest scale down, at centres far from earlier prefixes, so that the reserved sets are disjoint, is the ``stub set'' of \cite[Definitions~8 and~9]{BGW}. The split into far and near centres and the packing of near centres along one path are also there \cite[Lemmas~13 and~14]{BGW}.
+\item Bounding a number of clusters by the lengths of disjoint path prefixes, and these lengths by a low-density estimate, appears in \cite[Lemma~19]{GW}. That lemma charges all vertices of an enlarged square at one scale, and gives $O(\lambda\sqrt m)$ clusters for $m$ such vertices.
+\item The planar lower bound for $\lambda$ constant is \cite[Theorem~1(ii)]{BGW}, whose graphs are trees in the integer grid. Their construction, with its teeth packed more densely, gives Theorem~\ref{thm:lower2}.
+\end{itemize}
+What is new is the packing bound of Lemma~\ref{lem:cube}: the $k$ far centres in one cube, at one scale, satisfy $k=O_d(s\,\tau^{1/d}m^{1-1/d})$, where $m$ counts only the vertices reserved by those $k$ centres. It takes the place of \cite[Fact~6]{BGW}, which bounds the number of net points near one net point in a unit-disk graph. In a low-density graph that number is not bounded in terms of $\lambda$, the scale and the distance; a comb with very fine teeth shows this. The reserved sets are disjoint over the scales of one group, and there are $O(\log(2+s))$ groups, so the bounds add up without a factor $\log n$. This yields Theorem~\ref{thm:upper}, with linear rather than quadratic dependence on $\lambda$ in the plane, for the larger lanky class, and in every dimension.
+
+The comb just mentioned is drawn in Figure~\ref{fig:comb}; it also shows why counting reserved vertices helps.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=1.15cm,every node/.style={font=\small}]
+\draw (0,0)--(9.6,0);
+\foreach \k in {0,...,16}{
+  \draw ({0.6*\k},0)--({0.6*\k},3);
+  \foreach \l in {0,...,16}{\fill ({0.6*\k},{0.1875*\l}) circle (0.7pt);}
+}
+\draw[blue!70!black,line width=1.6pt] (4.8,2.625)--(4.8,0)--(7.8,0)--(7.8,3);
+\foreach \k in {0,...,16}{
+  \draw[red!85!black,line width=2.4pt] ({0.6*\k},2.625)--({0.6*\k},3);
+  \fill[blue!70!black] ({0.6*\k},3) circle (1.8pt);
+}
+\node[above] at (4.8,3.05) {$x$};
+\draw[<->] (-0.4,0)--(-0.4,3) node[midway,left] {$r$};
+\draw[<->] (9.95,2.625)--(9.95,3);
+\node[right] at (10,2.81) {$r/8$};
+\draw[|-|] (0,-0.3)--(0.6,-0.3);
+\node[below] at (0.3,-0.35) {$1/p$};
+\node[below] at (6.3,-0.05) {$\pi_{r,x}$};
+\node[right] at (9.7,0) {base};
+\end{tikzpicture}
+\caption{A comb: teeth of length $r$ made of unit edges (drawn for $r=16$, not to scale horizontally), attached at spacing $1/p$ to a base with edges of length $1/p$; it is $O(p)$-low-density. Any two tips are more than $r$ apart, so a net at scale $r$ can keep them all. Two tips whose teeth stand at most $(C-2)r$ apart are within $Cr$ of each other, so on a long comb one tip has about $2(C-2)rp$ others within $Cr$, a number that grows with $r$ while $p$ and $C$ stay fixed. But if the tips are far centres, their reserved prefixes (red), one per tip, are disjoint and have about $r/8$ vertices each: many close net points pay with many vertices.}\label{fig:comb}
+\end{figure}
+
+\subsection{What is not proved}
+We give no linear-size distance oracle with constant query time, so only the first half of the question of \cite{GW} is settled. We give no near-linear time construction and no tree cover. The lower bounds need $s$, $\lambda$ large and $n$ large compared with them. The constants are far from optimal.
+
+The paper is organised as follows. Section~\ref{sec:s2} reduces to counting close pairs in a net hierarchy. Section~\ref{sec:s3} counts them and proves Theorem~\ref{thm:upper}. Section~\ref{sec:s4} proves the lower bounds. Section~\ref{sec:s5} records consequences, and Section~\ref{sec:s6} lists open problems.
+
+\section{Nets and products}\label{sec:s2}
+We prove Theorem~\ref{thm:upper}. The case $n=1$ is trivial, so let $n\ge2$. Balls and lengths are Euclidean, and all nets and distances below are with respect to $\delta_G$.
+
+Figure~\ref{fig:chain} shows how the steps of this section and the next fit together.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,box/.style={draw,rounded corners,align=center,text width=6cm,inner sep=5pt,font=\small},arr/.style={-{Stealth},thick}]
+\node[box,text width=10cm] (top) at (0,0) {Pairs in the decomposition: at most the number of close pairs of net points, summed over all scales, $\sum_re_r$ (Lemma~\ref{lem:products})};
+\node[box,fill=blue!8] (near) at (-3.5,-2.3) {At least one member \emph{near}\\ the near partners of one net point all sit beside one reserved set (Lemmas~\ref{lem:disjoint} and~\ref{lem:near})};
+\node[box,fill=red!8] (far) at (3.5,-2.3) {Both members \emph{far}\\ count cube by cube: the $k_S$ far centres of a cube reserve $m_S$ vertices, and $k_S=O_d(s\,\tau^{1/d}m_S^{1-1/d})$ (Lemma~\ref{lem:cube})};
+\node[box] (nsum) at (-3.5,-4.9) {at most $(4C+2)a_r$ pairs at scale $r$, and $\sum_ra_r\le 2h(n-1)$ (Lemma~\ref{lem:active})};
+\node[box] (fsum) at (3.5,-4.9) {within one of the $q$ groups of scales the reserved sets are disjoint (Lemma~\ref{lem:disjoint}), so the $m_S$ add to at most $n$};
+\node[box,text width=10cm] (tot) at (0,-7.3) {Theorem~\ref{thm:upper}: $O(shn)$ pairs from the near branch and $O_d(q\,s^2\tau^{2/d}n^{2-2/d})$ from the far branch, where $h$ and $q$ are $O(\log(2+s))$};
+\draw[arr] (top)--(near);
+\draw[arr] (top)--(far);
+\draw[arr] (near)--(nsum);
+\draw[arr] (far)--(fsum);
+\draw[arr] (nsum)--(tot);
+\draw[arr] (fsum)--(tot);
+\end{tikzpicture}
+\caption{The upper bound as a case split on the close pairs at one scale. The near branch is linear in $n$ whatever the dimension; the power $n^{2-2/d}$ comes only from the far branch.}\label{fig:chain}
+\end{figure}
+
+\leavevmode\phantomsection\label{def:TC}Put
+\[
+ T=4(s+1),\qquad C=2T+4=8s+12 .
+\]
+\leavevmode\phantomsection\label{def:X}Choose $b>0$ so small that $Tb$ is less than the smallest distance between distinct vertices. The \emph{scales} are $r=2^jb$, $j=0,1,2,\dots$. Start with $X_b=V$, and let $X_{2r}$ be a maximal subset of $X_r$ whose distinct members are more than $2r$ apart. Then distinct members of $X_r$ are more than $r$ apart at every scale. By maximality every $x\in X_r$ has a \emph{parent} in $X_{2r}$ within distance $2r$; fix one, taking $x$ itself if $x\in X_{2r}$. Once $2r$ exceeds $\diam V$ the net is a single point, which is kept from then on.
+
+\leavevmode\phantomsection\label{def:A}For $x\in X_r$ let $A_r(x)$ be the set of vertices whose ancestor at scale $r$ is $x$. These sets partition $V$ and $x\in A_r(x)$. Every $u\in A_r(x)$ satisfies $\delta_G(u,x)<2r$, since the parent links below scale $r$ have total length at most $2b+4b+\dots+r<2r$.
+
+Figure~\ref{fig:nets} shows the nets, the parent links and some of the sets $A_r(x)$ on a small path.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.82cm,y=0.9cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.5pt}]
+\fill[blue!18,rounded corners=5pt] (-0.3,-0.22) rectangle (1.3,0.22);
+\fill[red!18,rounded corners=5pt] (7.7,-0.22) rectangle (9.3,0.22);
+\fill[green!25,rounded corners=5pt] (3.7,-0.22) rectangle (7.3,0.22);
+\draw (0,0)--(15,0);
+\foreach \c/\m in {0/0,1/0,2/2,3/2,4/4,5/4,6/6,7/6,8/8,9/8,10/10,11/10,12/12,13/12,14/14,15/14}{\draw[black!60] (\c,0)--(\m,1);}
+\foreach \c/\m in {0/0,2/0,4/4,6/4,8/8,10/8,12/12,14/12}{\draw[black!60] (\c,1)--(\m,2);}
+\foreach \c/\m in {0/0,4/0,8/8,12/8}{\draw[black!60] (\c,2)--(\m,3);}
+\foreach \c/\m in {0/0,8/0}{\draw[black!60] (\c,3)--(\m,4);}
+\foreach \c in {0,...,15}{\node[vtx] at (\c,0){};\node[below] at (\c,-0.25) {\c};}
+\foreach \c in {0,2,...,14}{\node[vtx] at (\c,1){};}
+\foreach \c in {0,4,8,12}{\node[vtx] at (\c,2){};}
+\foreach \c in {0,8}{\node[vtx] at (\c,3){};}
+\node[vtx] at (0,4){};
+\node[left] at (-0.4,0) {$X_r=V$, $r\le\frac12$};
+\node[left] at (-0.4,1) {$X_1$};
+\node[left] at (-0.4,2) {$X_2$};
+\node[left] at (-0.4,3) {$X_4$};
+\node[left] at (-0.4,4) {$X_8$};
+\end{tikzpicture}
+\caption{The path with unit edges through the points $0,1,\dots,15$, with smallest scale $b=1/16$. Each net is a maximal subset of the one below with members more than $r$ apart, and each point is joined to its parent. The shaded sets are $A_1(0)=\{0,1\}$ (blue), $A_2(4)=\{4,5,6,7\}$ (green) and $A_1(8)=\{8,9\}$ (red).}\label{fig:nets}
+\end{figure}
+
+\leavevmode\phantomsection\label{def:er}Let $e_r$ be the number of unordered pairs of distinct members of $X_r$ at distance at most $Cr$. A member of $X_r$ belonging to such a pair is \emph{active}, and $a_r$ is the number of active members.
+
+The next lemma is the standard reduction \cite{HRR,BGW}, in a form that gives a partition.
+
+\begin{lemma}\label{lem:products}
+There is a partition $s$-WSPD with at most $\sum_r e_r$ pairs.
+\end{lemma}
+\begin{proof}
+Say that distinct $x,y\in X_r$ \emph{pass} at scale $r$ if $\delta_G(x,y)\ge Tr$, and otherwise that they \emph{fail}; equal points fail. Output $(A_r(x),A_r(y))$, once for each unordered pair $\{x,y\}$ which passes while the parents of $x,y$ fail at scale $2r$.
+
+Failure persists upwards: if $\delta_G(x,y)<Tr$ then the parents are at distance less than $Tr+4r\le 2Tr$. For vertices $u\ne v$ the representatives at scale $b$ are $u,v$, which pass, and at large scales they coincide. So there is exactly one scale at which the representatives pass and their parents fail. All pairs in $A_r(x)\times A_r(y)$ have these same representatives at scales $r$ and $2r$. Hence the products partition the unordered pairs of distinct vertices.
+
+Each side has diameter at most $4r$, and the cross distances are at least $Tr-4r=4sr$, so the pair is $s$-well-separated. Since the parents fail, $\delta_G(x,y)<2Tr+4r=Cr$. So each output pair is counted by $e_r$.
+\end{proof}
+
+\paragraph{A worked example.} Let $G$ be the path of Figure~\ref{fig:nets}, so that $\delta_G$ is the difference of the numbers, and take $s=1$. Then $T=8$, $C=20$, and $b=1/16$ is an admissible smallest scale, since $Tb=1/2<1$. We have $X_r=V$ for $r\le\frac12$, then $X_1=\{0,2,\dots,14\}$, $X_2=\{0,4,8,12\}$, $X_4=\{0,8\}$ and $X_8=\{0\}$. Two points of $X_r$ pass if they are at least $8r$ apart. So two vertices at distance $1$ are output as a pair of singletons at scale $\frac18$, and two vertices at distance $2$ or $3$ at scale $\frac14$. A pair of vertices at distance at least $4$ is output at scale $\frac12$ if its representatives in $X_1$ are less than $8$ apart. The remaining pairs of vertices have representatives $x,y\in X_1$ at least $8$ apart, and they are output in ten products $A_1(x)\times A_1(y)$, for instance $\{0,1\}\times\{8,9\}$; there the sides have diameter $1$ and are at distance $7$. Figure~\ref{fig:part} shows the result: $15+27+38+10=90$ pairs of sets cover the $120$ pairs of vertices, each exactly once. Lemma~\ref{lem:products} bounds their number by $\sum_re_r$, which here is $249$.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.44cm,y=0.44cm,every node/.style={font=\footnotesize}]
+\foreach \u in {0,...,14}{
+  \pgfmathtruncatemacro{\first}{\u+1}
+  \foreach \v in {\first,...,15}{
+    \pgfmathtruncatemacro{\gap}{\v-\u}
+    \pgfmathtruncatemacro{\blocks}{div(\v,2)-div(\u,2)}
+    \def\cellcol{blue!35}
+    \ifnum\blocks>3 \def\cellcol{red!50}\fi
+    \ifnum\gap<4 \def\cellcol{orange!55}\fi
+    \ifnum\gap<2 \def\cellcol{black!25}\fi
+    \fill[fill=\cellcol] (\u,\v) rectangle ++(1,1);
+    \draw[white,line width=0.4pt] (\u,\v) rectangle ++(1,1);
+  }
+}
+\foreach \a/\c in {0/8,0/10,0/12,0/14,2/10,2/12,2/14,4/12,4/14,6/14}{\draw[line width=0.9pt] (\a,\c) rectangle ++(2,2);}
+\fill (1.5,10.5) circle (1.8pt);
+\foreach \u in {0,...,14}{\node at (\u+0.5,16.6) {\u};}
+\foreach \v in {1,...,15}{\node at (-0.7,\v+0.5) {\v};}
+\node at (7.5,17.8) {$u$};
+\node at (-2,8.5) {$v$};
+\fill[black!25] (9.2,6.6) rectangle ++(0.8,0.8);
+\node[right] at (10.2,7) {$r=\frac18$: 15 single pairs};
+\fill[orange!55] (9.2,5) rectangle ++(0.8,0.8);
+\node[right] at (10.2,5.4) {$r=\frac14$: 27 single pairs};
+\fill[blue!35] (9.2,3.4) rectangle ++(0.8,0.8);
+\node[right] at (10.2,3.8) {$r=\frac12$: 38 single pairs};
+\fill[red!50] (9.2,1.8) rectangle ++(0.8,0.8);
+\draw[line width=0.9pt] (9.2,1.8) rectangle ++(0.8,0.8);
+\node[right] at (10.2,2.2) {$r=1$: 10 products of 4};
+\end{tikzpicture}
+\caption{The partition of the worked example. Each cell is a pair of vertices $u<v$, coloured by the scale $r$ at which it is output; a framed square is one member of the decomposition and covers four cells. Only distant pairs are grouped at this small size. The dot marks the pair $\{1,10\}$, used again in Section~\ref{sec:s5}.}\label{fig:part}
+\end{figure}
+
+\leavevmode\phantomsection\label{def:h}Let $h$ be the least integer with $2^h>2C$.
+
+\begin{lemma}\label{lem:active}
+$\sum_r a_r\le 2h(n-1)$.
+\end{lemma}
+\begin{proof}
+Let $x\in X_r$ be active and suppose $x\in X_{2^hr}$. Choose $y\in X_r\setminus\{x\}$ with $\delta_G(x,y)\le Cr$. Members of $X_{2^hr}$ are more than $2Cr$ apart, so $y\notin X_{2^hr}$, and two active members of $X_{2^hr}$ cannot choose the same $y$. Hence the active members which survive to scale $2^hr$ are no more numerous than the members lost between these scales, and
+\[
+ a_r\le 2\bigl(|X_r|-|X_{2^hr}|\bigr).
+\]
+Summing over the scales in one residue class of $j$ modulo $h$ telescopes to at most $2(n-1)$.
+\end{proof}
+
+\section{Counting close pairs}\label{sec:s3}
+
+\subsection{Reserved prefixes}
+\leavevmode\phantomsection\label{def:q}Let $q$ be the least integer with $2^q>16(C+1)$, and split the scales into $q$ \emph{groups} according to $j$ modulo $q$. Consecutive scales of a group differ by the factor $2^q$. Treat each group separately, taking its scales in decreasing order, among those with $e_r>0$, and starting with no reserved vertex.
+
+\leavevmode\phantomsection\label{def:P}At scale $r$, call an active $x\in X_r$ \emph{near} if it lies within distance $r/4$ of a vertex reserved at a larger scale of the group, and \emph{far} otherwise. For each far $x$ choose a shortest path $\pi_{r,x}$ from $x$ to another member of $X_r$ at distance at most $Cr$, and \emph{reserve} the set $P_{r,x}$ of vertices of this path within distance $r/8$ of $x$. The path is longer than $r$, so its last vertex is not in $P_{r,x}$. All near and far decisions at scale $r$ are made before any reservation at that scale.
+
+Figure~\ref{fig:reserve} shows a near centre and a far one.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.95cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.3pt}]
+\fill[red!10,rounded corners=14pt] (-1.2,-1.2) rectangle (8.2,1.2);
+\draw[red!85!black,line width=2.2pt] (0,0)--(7,0);
+\draw[dashed] (7,0)--(9.4,0);
+\foreach \x in {0,0.5,...,7}{\node[vtx] at (\x,0){};}
+\node[below] at (5.4,-0.1) {reserved at a larger scale};
+\draw[<->] (7.45,0)--(7.45,1.2) node[midway,right] {$r/4$};
+\draw (3,0)--(3,0.9);
+\node[circle,fill=blue!70!black,inner sep=1.8pt] at (3,0.9) {};
+\node[right] at (3.1,0.8) {$y$ (near)};
+\node[below] at (3,-0.08) {$y^*$};
+\draw (4.6,-2.5)--(4.9,-2.45)--(5.2,-2.4)--(5.8,-2.5)--(6.7,-2.8)--(7.8,-2.55)--(9,-2.7)--(10.2,-2.3);
+\draw[blue!70!black,line width=2.6pt] (4.6,-2.5)--(4.9,-2.45)--(5.2,-2.4);
+\draw[densely dotted] (4.6,-2.5) circle (0.62);
+\foreach \p in {(4.9,-2.45),(5.2,-2.4),(5.8,-2.5),(6.7,-2.8),(7.8,-2.55),(9,-2.7),(10.2,-2.3)}{\node[vtx] at \p {};}
+\node[circle,fill=blue!70!black,inner sep=1.8pt] at (4.6,-2.5) {};
+\node[left] at (3.9,-2.5) {$x$ (far)};
+\node[above] at (4.6,-1.9) {$r/8$};
+\node[below] at (5.1,-3.1) {$P_{r,x}$};
+\node[below] at (7.8,-2.8) {$\pi_{r,x}$};
+\node[above] at (10.2,-2.2) {another member of $X_r$};
+\end{tikzpicture}
+\caption{Two scales of one group (not to scale: they differ by a factor of at least $2^q$). The centre $y$ lies within $r/4$ of a vertex $y^*$ reserved earlier, so it is near and reserves nothing. The centre $x$ is farther than $r/4$ from all of them, so it is far and reserves the first part, up to distance $r/8$, of a shortest path to a member of $X_r$ within $Cr$. The new set therefore stays more than $r/8$ away from the old one.}\label{fig:reserve}
+\end{figure}
+
+The two lemmas of this subsection follow \cite[Lemmas~10 and~14]{BGW}, with sparse groups of scales in place of the treatment of near centres with different nearest prefixes \cite[Lemma~15]{BGW}.
+
+\begin{lemma}\label{lem:disjoint}
+Two different reserved sets of one group are more than one eighth of the smaller of their two scales apart. In particular they are disjoint.
+\end{lemma}
+\begin{proof}
+For two sets at the same scale $r$ the centres are more than $r$ apart, so the sets are more than $r-2r/8=3r/4$ apart. If $P_{r,x}$ is reserved after $P$, at a smaller scale $r$, then $x$ is more than $r/4$ from $P$, so $P_{r,x}$ is more than $r/4-r/8=r/8$ from $P$.
+\end{proof}
+
+\begin{lemma}\label{lem:near}
+At scale $r$, the number of pairs counted by $e_r$ with at least one near member is at most $(4C+2)a_r$.
+\end{lemma}
+The idea of the proof is that the near partners of one centre all sit beside the same reserved set (Figure~\ref{fig:line}).
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.3pt}]
+\foreach \x in {1,2.6,4.7,6.3,8.4,10.4}{\draw[black!50,dashed] (5.7,2.5)--(\x,0.55);}
+\draw[red!85!black,line width=2.2pt] (0,0)--(12,0);
+\foreach \x in {1,2.6,4.7,6.3,8.4,10.4}{
+  \draw (\x,0)--(\x,0.55);
+  \node[vtx] at (\x,0) {};
+  \node[circle,fill=blue!70!black,inner sep=1.8pt] at (\x,0.55) {};
+}
+\node[vtx] at (5.7,2.5) {};
+\node[above] at (5.7,2.55) {$z$};
+\node[left] at (0.9,0.6) {$y$};
+\node[below] at (1,-0.05) {$y^*$};
+\draw[|<->|] (2.6,-0.5)--(4.7,-0.5);
+\node[below] at (3.65,-0.55) {$>r/2$};
+\draw[|<->|] (1,-1.25)--(10.4,-1.25);
+\node[below] at (5.7,-1.3) {at most $(2C+\frac12)r$};
+\node[below] at (11.5,-0.1) {one reserved set};
+\end{tikzpicture}
+\caption{The near centres $y$ within $Cr$ of $z$. Each has a reserved vertex $y^*$ within $r/4$. The $y^*$ are too close together to lie on two different sets from larger scales, so they lie on one shortest path (drawn straight). There they are more than $r/2$ apart inside an interval of length at most $(2C+\frac12)r$, which leaves room for at most $4C+2$ of them ($82$ when $s=1$).}\label{fig:line}
+\end{figure}
+\begin{proof}
+Fix an active $z\in X_r$ and consider the near centres within distance $Cr$ of $z$, possibly including $z$. \leavevmode\phantomsection\label{def:star}Choose for each such $y$ a vertex $y^*$, reserved at a larger scale of the group, with $\delta_G(y,y^*)\le r/4$. Any two of the $y^*$ are at most $(2C+1/2)r$ apart. Different reserved sets from larger scales are, by Lemma~\ref{lem:disjoint}, more than $2^qr/8>2(C+1)r$ apart. So all the $y^*$ lie in one set, hence on one shortest path. They are more than $r-2r/4=r/2$ apart from each other, and along a shortest path distance is the difference of the positions. So they are points of an interval of length at most $(2C+1/2)r$ with gaps larger than $r/2$. There are at most $4C+2$ of them. Now sum over the active $z$.
+\end{proof}
+
+\subsection{The packing bound}
+\leavevmode\phantomsection\label{def:S}At scale $r$ cut $\R^d$ into half-open cubes of side $w=Cr$. For such a cube $S$ let $k_S$ be the number of far centres in $S$ and $m_S$ the total number of vertices they reserve.
+
+\begin{lemma}\label{lem:cube}
+\leavevmode\phantomsection\label{def:km}For every cube $S$, with $k=k_S$ and $m=m_S$,
+\[
+ k\le 144\sqrt d\;C\,\tau^{1/d}\,m^{1-1/d}.
+\]
+\end{lemma}
+The proof counts long edges in small cubes and then adds over all lengths (Figure~\ref{fig:cube}).
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=0.95cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.3pt}]
+\fill[blue!12] (0.6,0.6) rectangle (1.2,1.2);
+\draw[black!35] (0,0) grid[step=0.6] (2.4,2.4);
+\draw[dashed] (0.75,0.75) circle (0.95);
+\draw[blue!70!black,very thick] (1.1,1.05)--(4.9,1.9);
+\draw[blue!70!black,very thick] (0.95,1.15)--(-0.8,4.7);
+\foreach \p in {(0.75,0.75),(1.1,1.05),(0.95,1.15),(4.9,1.9),(-0.8,4.7)}{\node[vtx] at \p {};}
+\node[below] at (0.75,0.72) {$z$};
+\node[below right] at (1.1,1.08) {$v$};
+\node[above] at (4.9,1.95) {$v^+$};
+\draw[->] (2.9,0.1)--(1.6,0.3);
+\node[right] at (2.9,0.1) {radius $t/4$};
+\node at (1.7,-0.9) {(a) one small cube};
+\begin{scope}[shift={(7,0.3)}]
+\fill[blue!12] (0,0)--(0,2.6)--(1,2.6)--plot[domain=1:3.5,samples=50] (\x,{2.6/(\x*\x)})--(3.5,0)--cycle;
+\draw[->] (0,0)--(4.6,0) node[right] {$t$};
+\draw[->] (0,0)--(0,3.6) node[above] {bound on $N(t)$};
+\draw[blue!70!black,very thick] (0,2.6)--(1,2.6)--plot[domain=1:3.5,samples=50] (\x,{2.6/(\x*\x)});
+\draw[blue!70!black,very thick] (3.5,0)--(4.3,0);
+\draw[dashed] (1,0)--(1,2.6);
+\draw[dashed] (3.5,0)--(3.5,0.21);
+\node[below] at (1,-0.05) {$t_0$};
+\node[below] at (3.5,-0.05) {$r/8$};
+\node[left] at (0,2.6) {$m$};
+\node[right] at (1.45,1.5) {$\tau(9\sqrt d\,w/t)^d$};
+\node at (2.2,-1.2) {(b) adding over all $t$};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) If $z$ and $v$ lie in the same small cube, of diameter at most $t/4$, then an edge $vv^+$ of length at least $t$ leaves the ball of radius $t/4$ about $z$; lankiness allows at most $\tau$ such edges, so a small cube holds at most $\tau$ vertices of value at least $t$. (b) Hence $N(t)$ is at most $m$ and at most $\tau(9\sqrt d\,w/t)^d$, and it vanishes beyond $r/8$. The shaded area, at most $\frac{d}{d-1}mt_0$, must be at least the total value $kr/8$ (drawn for $d=2$ and $t_0<r/8$).}\label{fig:cube}
+\end{figure}
+\begin{proof}
+We may assume $k\ge1$. For a reserved vertex $v\in P_{r,x}$ with $x\in S$ let $v^+$ be the next vertex of $\pi_{r,x}$, and let the \emph{value} of $v$ be $\min\{\|v-v^+\|,r/8\}$. The values on one prefix add up to at least $r/8$: either one of them equals $r/8$, or the sum is the full length of $\pi_{r,x}$ up to its first vertex beyond distance $r/8$. So all values add up to at least $kr/8$.
+
+\leavevmode\phantomsection\label{def:N}Let $N(t)$ be the number of these vertices with value at least $t>0$. Then $N(t)\le m$, and $N(t)=0$ for $t>r/8$. Let $t\le r/8$. All the vertices $v$ lie within Euclidean distance $r/8$ of $S$, hence in a cube of side $w+r/4\le 2w$. Cut that cube into at most $(9\sqrt d\,w/t)^d$ small cubes of diameter at most $t/4$; this is possible because $w/t\ge 8C$. In each small cube that contains a vertex of value at least $t$, fix one such vertex $z$. If $v$ is any such vertex in the same small cube, then $v$ lies in the ball of radius $t/4$ about $z$, the edge $vv^+$ has length at least $t$, and $v^+$ lies outside that ball, since $\|v^+-z\|\ge t-t/4$. By lankiness there are at most $\tau$ such edges, and each has only one endpoint in the ball, which is $v$. Hence
+\[
+ N(t)\le\min\{m,\;\tau(9\sqrt d\,w/t)^d\}.
+\]
+Put $t_0=9\sqrt d\,w(\tau/m)^{1/d}$, where the two terms are equal. Then
+\begin{align*}
+ \frac{kr}{8}\le\int_0^\infty N(t)\,dt
+ &\le mt_0+\int_{t_0}^\infty\tau(9\sqrt d\,w)^dt^{-d}\,dt\\
+ &=\frac{d}{d-1}\,mt_0\le 18\sqrt d\,w\,\tau^{1/d}m^{1-1/d}.
+\end{align*}
+Substituting $w=Cr$ gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Two points at distance at most $Cr$ in $\delta_G$ are at Euclidean distance at most $Cr$, so they lie in one cube or in two cubes whose closures meet. Each cube has $3^d-1$ such neighbours. The pairs of far centres counted by $e_r$ therefore number at most
+\[
+ \sum_S\frac{k_S^2}{2}+\sum_{\{S,S'\}\ \text{neighbours}}\frac{k_S^2+k_{S'}^2}{2}\le\frac{3^d}{2}\sum_Sk_S^2 .
+\]
+With Lemmas~\ref{lem:near} and~\ref{lem:cube} this gives
+\[
+ e_r\le(4C+2)a_r+\frac{3^d}{2}\,(144)^2d\,C^2\tau^{2/d}\sum_Sm_S^{2-2/d}.
+\]
+By Lemma~\ref{lem:disjoint}, the sum of $m_S$ over all cubes and all scales of one group is at most $n$. Since $2-2/d\ge1$, the sum of the numbers $m_S^{2-2/d}$ over the same range is at most $n^{2-2/d}$. Summing over the $q$ groups and using Lemma~\ref{lem:active},
+\[
+ \sum_re_r\le(4C+2)\,2h(n-1)+\frac{3^d}{2}\,(144)^2d\,C^2\tau^{2/d}\,q\,n^{2-2/d}.
+\]
+Here $C=8s+12$, both $h$ and $q$ are $O(\log(2+s))$, $\tau\ge1$ and $n\le n^{2-2/d}$. Apply Lemma~\ref{lem:products}.
+\end{proof}
+
+\paragraph{Weights close to length.} \leavevmode\phantomsection\label{def:K}The same proof applies if each edge has a weight in $[\ell(e),K\ell(e)]$ and $\delta_G$ uses the weights: cap the values in Lemma~\ref{lem:cube} at $r/(8K)$. The constant then acquires a factor $K^2$. Without an upper bound on the weights the theorem fails. \leavevmode\phantomsection\label{def:nu}Take a path on the points $(i,0)$, $1\le i\le\nu$, with unit weights, and at each point a pendant edge to $(i,1)$ of weight $\nu^2$. This graph is $O(1)$-low-density, any two pendant tips are at distance between $2\nu^2$ and $2\nu^2+\nu$, and for fixed $s>1$ and large $\nu$ each pair of tips needs its own pair of the decomposition.
+
+This graph is drawn in Figure~\ref{fig:weights}.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.7cm,y=1.3cm,every node/.style={font=\small},vtx/.style={circle,fill=black,inner sep=1.5pt}]
+\draw[red!80!black,line width=2.6pt] (2,1)--(2,0)--(5,0)--(5,1);
+\draw (1,0)--(6,0);
+\foreach \x in {1,...,6}{\draw (\x,0)--(\x,1); \node[vtx] at (\x,0){}; \node[vtx] at (\x,1){};}
+\node[above] at (2,1.05) {$u$};
+\node[above] at (5,1.05) {$v$};
+\node[below] at (1.5,-0.05) {weight $1$};
+\node[left] at (0.98,0.5) {weight $\nu^2$};
+\end{tikzpicture}
+\caption{Weights far from length, here with $\nu=6$. Every edge has Euclidean length $1$, but the pendant edges weigh $36$. Two tips are then between $73$ and $77$ apart. A side containing two tips has diameter at least $73$, and $1.1\cdot73>77$, so for $s=1.1$ each of the $15$ pairs of tips needs its own member of the decomposition, although the graph is $O(1)$-low-density.}\label{fig:weights}
+\end{figure}
+
+\section{Lower bounds}\label{sec:s4}
+
+\subsection{The plane}\label{sec:s41}
+\leavevmode\phantomsection\label{def:Q}Let $p\ge1$ be an integer and $Q=2^J\ge8$. We build a tree $\mathsf T$ following the hierarchical antenna of \cite[Section~3]{BGW}, with teeth at spacing $1/p$.
+
+\leavevmode\phantomsection\label{def:B}The block $B_0$ has its root at $(0,0)$. Its \emph{backbone} goes up from the root, by one edge to $(0,1)$ and then by edges of length $1/p$ through the points $(0,1+i/p)$, $0\le i<pQ$. From each of these $pQ$ points two \emph{teeth} leave, one to each side: horizontal paths of $Q$ unit edges. \leavevmode\phantomsection\label{def:WH}Set
+\[
+ W_k=2^k(Q+1)-1,\qquad H_k=2^k(Q+3)-2 .
+\]
+For $1\le k\le J$ the block $B_k$ lies in $[-W_k,W_k]\times[0,H_k]$. It consists of a \emph{connector} of unit edges and four copies of $B_{k-1}$. The connector has a stem from the root $(0,0)$ to $(0,H_{k-1}+1)$, a horizontal bar through that point between $x=\pm(W_{k-1}+1)$, and at both ends of the bar one unit edge up and one down. Two copies of $B_{k-1}$ have their roots at the upper ends of these edges, at $(\pm(W_{k-1}+1),H_{k-1}+2)$. Two copies reflected in a horizontal line have their roots at the lower ends, at $(\pm(W_{k-1}+1),H_{k-1})$, and grow downwards. Because $W_k=2W_{k-1}+1$ and $H_k=2H_{k-1}+2$, the copies lie in the stated box, are disjoint from the connector, and are at distance at least $2$ from each other. So $\mathsf T=B_J$ is a tree drawn without crossings.
+
+Figure~\ref{fig:tree} shows $B_0$ and $B_2$ to scale.
+\begin{figure}[!htbp]
+\centering
+\def\blockzero#1#2#3{%
+  \draw (#1,#2)--(#1,{#3*8+#2});
+  \foreach \lvl in {1,...,8}{\draw ({#1-8},{#3*\lvl+#2})--({#1+8},{#3*\lvl+#2});}}
+\def\blockone#1#2#3#4{%
+  \draw (#1,#2)--(#1,{#3*10+#2});
+  \draw ({#1-9},{#3*10+#2})--({#1+9},{#3*10+#2});
+  \draw ({#1-9},{#3*9+#2})--({#1-9},{#3*11+#2});
+  \draw ({#1+9},{#3*9+#2})--({#1+9},{#3*11+#2});
+  \blockzero{#1-9}{#3*11+#2}{#3}
+  \blockzero{#1+9}{#3*11+#2}{#3}
+  \blockzero{#1-9}{#3*9+#2}{#4}
+  \blockzero{#1+9}{#3*9+#2}{#4}}
+\begin{tikzpicture}[x=0.22cm,y=0.22cm,every node/.style={font=\small}]
+\blockzero{0}{0}{1}
+\fill (0,0) circle (1.8pt);
+\node[below] at (0,-0.2) {root};
+\draw[|<->|] (0,9.4)--(8,9.4);
+\node[above] at (4,9.5) {$Q=8$};
+\draw (-4,10)--(0,7.5);
+\node[above] at (-4,10) {backbone};
+\node at (0,-5.5) {(a) $B_0$};
+\end{tikzpicture}\hspace{5mm}%
+\begin{tikzpicture}[x=0.128cm,y=0.128cm,every node/.style={font=\small}]
+\fill[blue!10] (-35,22) rectangle (-1,42);
+\fill[blue!10] (1,22) rectangle (35,42);
+\blockone{-18}{22}{1}{-1}
+\blockone{18}{22}{1}{-1}
+\blockone{-18}{20}{-1}{1}
+\blockone{18}{20}{-1}{1}
+\draw[red!85!black,line width=1.4pt] (0,0)--(0,21);
+\draw[red!85!black,line width=1.4pt] (-18,21)--(18,21);
+\draw[red!85!black,line width=1.4pt] (-18,20)--(-18,22);
+\draw[red!85!black,line width=1.4pt] (18,20)--(18,22);
+\foreach \cx in {-27,-9,9,27}{
+  \foreach \lvl in {1,...,8}{
+    \foreach \off in {-8,-4,4,8}{
+      \fill[blue!80!black] ({\cx+\off},{33+\lvl}) circle (0.7pt);
+      \fill[blue!80!black] ({\cx+\off},{31-\lvl}) circle (0.7pt);
+    }
+  }
+}
+\draw (-7,43.8)--(-13,37);
+\draw (7,43.8)--(13,37);
+\fill (-13,37) circle (1.8pt);
+\fill (13,37) circle (1.8pt);
+\node[above] at (-7,43.8) {$u$};
+\node[above] at (7,43.8) {$v$};
+\node[above] at (-24,42.5) {upper left $B_1$};
+\node[above] at (24,42.5) {upper right $B_1$};
+\fill (0,0) circle (1.8pt);
+\node[below] at (0,-0.3) {root};
+\draw[|<->|] (-35,-5)--(35,-5);
+\node[below] at (0,-5.3) {$2W_2=70$};
+\draw[|<->|] (38,0)--(38,42);
+\node[right] at (38.5,21) {$H_2=42$};
+\node at (0,-11.5) {(b) $B_2$, connector in red};
+\end{tikzpicture}
+\caption{The blocks for $p=1$ and $Q=8$, so $J=3$ and $\mathsf T=B_3$ repeats the step once more. (a) The backbone with two teeth at each height. (b) A connector (red) joins two upright and two reflected copies of $B_1$, each built in the same way from $B_0$. The blue dots are the points of $M_2$ in the upper two copies, $128$ in each. A pair $u,v$ of them belongs to $F_2$: the path between them must cross the connector, and here $\delta_{\mathsf T}(u,v)$ lies between $88$ and $110$, within the range $(32,192)$ of Lemma~\ref{lem:dist}.}\label{fig:tree}
+\end{figure}
+
+\begin{lemma}\label{lem:tree}
+$\mathsf T$ is $78p$-low-density and has at most $3pQ^4$ vertices. If $p=1$ it is a subtree of the grid $\Z^2$.
+\end{lemma}
+\begin{proof}
+No edge is longer than $1$, so take a disk of radius $t\le1$. Call the convex hull of the teeth of one copy of $B_0$ its tooth box. Distinct tooth boxes are at distance at least $2$, so the disk meets at most two of them. In one box it meets teeth at no more than $2p+1\le3p$ heights, and at each height at most $4$ unit edges. This gives at most $24p$ tooth edges. The connector edges and the first backbone edges are unit edges of $\Z^2$. The lower or left endpoint of such an edge meeting the disk is within distance $2$ of the centre, so there are at most $25\cdot2=50$ of them. The other backbone edges have length $1/p$ and count only if $t\le1/p$; then the disk meets at most $4$ of them, since different backbones are farther apart than $2$. In total at most $78p$.
+
+The tree has $Q^2$ copies of $B_0$, each with $1+pQ+2pQ^2$ vertices. The connector of a copy of $B_k$ adds $H_{k-1}+2W_{k-1}+4=2^{k-1}(3Q+5)$ vertices, and there are $4^{J-k}$ such copies. So
+\begin{align*}
+ |\mathsf T|&\le Q^2(1+pQ+2pQ^2)+\sum_{k=1}^J4^{J-k}2^{k-1}(3Q+5)\\
+ &\le Q^2(1+pQ+2pQ^2)+\frac{Q^2(3Q+5)}{2}\le 3pQ^4 .
+\end{align*}
+The last claim is clear from the construction.
+\end{proof}
+
+\leavevmode\phantomsection\label{def:M}For $1\le j\le J$ let $M_j$ consist of the tooth vertices whose distance from their backbone is a positive multiple of $2^j$. Its members are at least $2^j$ apart in $\mathsf T$: on one tooth this is clear, and a path between different teeth first runs down to a backbone from each end. \leavevmode\phantomsection\label{def:F}For each copy of $B_j$ inside $\mathsf T$ take all pairs $\{u,v\}$ with $u,v\in M_j$, where $u$ is in its upper left and $v$ in its upper right copy of $B_{j-1}$, and let $F_j$ be the set of all these pairs. A copy of $B_{j-1}$ holds $4^{j-1}\cdot 2pQ^2/2^j$ points of $M_j$, so
+\[
+ |F_j|=4^{J-j}\Bigl(4^{j-1}\,\frac{2pQ^2}{2^j}\Bigr)^2=\frac{p^2Q^6}{4}.
+\]
+
+\begin{lemma}\label{lem:dist}
+Every $\{u,v\}\in F_j$ satisfies $2^jQ<\delta_{\mathsf T}(u,v)<6\cdot 2^jQ$.
+\end{lemma}
+\begin{proof}
+The roots of the two upper copies are at tree distance $2W_{j-1}+4=2^j(Q+1)+2$, and the path from $u$ to $v$ passes through both. This gives the lower bound. \leavevmode\phantomsection\label{def:R}Let $R_k$ be the largest distance from the root of $B_k$ to a vertex of $B_k$. Then $R_0\le 2Q+1$. The root of $B_k$ is at distance $H_{k-1}+W_{k-1}+3=2^{k-1}(2Q+4)$ from the root of each of its four copies, so $R_k\le 2^{k-1}(2Q+4)+R_{k-1}$, whence $R_k\le 2^k(2Q+4)-3$. Therefore
+\[
+ \delta_{\mathsf T}(u,v)\le 2R_{j-1}+2W_{j-1}+4\le 2^j(3Q+5)-4<6\cdot 2^jQ.\qedhere
+\]
+\end{proof}
+
+The counting step is a form of \cite[Lemma~16]{BGW}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower2}]
+Let $p=\lfloor\lambda/78\rfloor$ and let $Q=2^J$ be the largest power of two with $6Q\le s$. Then $Q\ge8$, $Q>s/12$ and $4pQ^4\le n$. \leavevmode\phantomsection\label{def:mu}Put $\mu=\lfloor n/(4pQ^4)\rfloor$, and place $\mu$ translates of $\mathsf T$ side by side at horizontal distance $2$, with all roots on the line $y=0$. Join each root by a unit edge to the line $y=-1$, join these points along that line by unit edges, and extend that path until there are $n$ vertices in all. This is possible, because one copy together with its share of the path has at most $3pQ^4+2Q(Q+1)+1\le 4pQ^4$ vertices. The result is a tree without crossings, and it is $78p$-low-density by the proof of Lemma~\ref{lem:tree}, hence $\lambda$-low-density.
+
+Take $M_j$ and $F_j$ to be the unions over the $\mu$ copies. The points of $M_j$ are still at least $2^j$ apart, and Lemma~\ref{lem:dist} holds. Let $(A,B)$ be a pair of an $s$-WSPD with $u\in A$, $v\in B$ and $\{u,v\}\in F_j$. Then $\delta(A,B)\le\delta(u,v)<6\cdot2^jQ\le 2^js$, so $\diam A$ and $\diam B$ are less than $2^j$. Hence $(A,B)$ covers no other pair of $F_j$. Also $\delta(A,B)\le\delta(u,v)\le(1+2/s)\,\delta(A,B)\le 2\delta(A,B)$. If $(A,B)$ also covers $\{u',v'\}\in F_{j'}$ with $j'>j$, then
+\[
+ 2^{j'}Q<\delta(u',v')\le 2\,\delta(A,B)\le 2\,\delta(u,v)<12\cdot 2^jQ,
+\]
+so $j'-j\le3$. Thus one pair of the decomposition covers at most four members of $\bigcup_jF_j$. The number of pairs is therefore at least
+\[
+ \frac14\sum_{j=1}^J|F_j|=\frac{\mu J p^2Q^6}{16}\ge\frac{J\,p\,Q^2\,n}{128},
+\]
+using $\mu\ge n/(8pQ^4)$. Finally $p\ge\lambda/156$, $Q>s/12$ and $J>\log_2(s/12)\ge\frac13\log_2s$.
+\end{proof}
+
+\subsection{Higher dimensions}\label{sec:s42}
+The comb below is elementary. For unit-ball and unit-distance graphs the order $n^{2-2/d}$ is well established \cite[Section~3.3]{HRR}, \cite[Section~5.8.1]{D}; we record the dependence on $\lambda$ and $s$ for low density.
+
+The graph used is a comb over a grid (Figure~\ref{fig:dcomb}). In it any two selected points are closer than $s$ times their smallest spacing, so no pair of the decomposition can group them.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.65cm,y=0.65cm,every node/.style={font=\small}]
+\foreach \jj in {0,...,3}{
+  \draw ({0.5*\jj},{0.55*\jj})--({6+0.5*\jj},{0.55*\jj});
+}
+\foreach \ii in {0,...,3}{
+  \draw ({2*\ii},0)--({2*\ii+1.5},1.65);
+}
+\foreach \ii in {0,...,3}{
+  \foreach \jj in {0,...,3}{
+    \draw[blue!70!black] ({2*\ii+0.5*\jj},{0.55*\jj})--({2*\ii+0.5*\jj},{0.55*\jj+3});
+    \foreach \lvl in {0,...,4}{\fill ({2*\ii+0.5*\jj},{0.55*\jj+0.75*\lvl}) circle (1pt);}
+  }
+}
+\draw[red!80!black,very thick] (0,0)--(-2,0);
+\fill (-1,0) circle (1.3pt);
+\fill (-2,0) circle (1.3pt);
+\node[below] at (-1.4,-0.1) {added path};
+\node[below] at (3.5,-0.1) {base grid};
+\node[above] at (3.7,4.8) {teeth of $Q$ unit edges};
+\node at (3,-1.7) {(a) shape for $d=3$};
+\end{tikzpicture}\hspace{8mm}%
+\begin{tikzpicture}[x=0.19cm,y=0.19cm,every node/.style={font=\small}]
+\foreach \aa in {0,...,24}{\draw (\aa,0)--(\aa,25);}
+\draw (0,0)--(24,0);
+\draw[red!80!black,very thick] (0,0)--(-5,0);
+\draw[red!80!black,very thick,dashed] (-5,0)--(-9,0);
+\foreach \aa in {0,...,24}{
+  \fill[blue!80!black] (\aa,10) circle (1.2pt);
+  \fill[blue!80!black] (\aa,20) circle (1.2pt);
+}
+\node[left] at (-0.8,10) {$h=10$};
+\node[left] at (-0.8,20) {$h=20$};
+\draw[|<->|] (0,26.5)--(24,26.5);
+\node[above] at (12,26.8) {25 teeth of 25 unit edges};
+\node[below] at (-5,-0.6) {694 further vertices};
+\node[below] at (15,-0.6) {base};
+\node at (8,-6) {(b) an instance with $d=2$};
+\end{tikzpicture}
+\caption{(a) Teeth stand on a grid of dimension $d-1$; the drawing has $\kappa=1$ and $Q=4$, too small for the proof and meant only for the shape. (b) The instance $d=2$, $\lambda=21$, $s=8$, $n=1344$: here $Q=25$, $\Delta=10$, and $M$ (blue) has $50$ points. Two of them are at distance at least $10$ and at most $64<s\Delta=80$, so no member of an $s$-WSPD covers two of the $1225$ pairs from $M$.}\label{fig:dcomb}
+\end{figure}
+\begin{proof}[Proof of Theorem~\ref{thm:lowerd}]
+\leavevmode\phantomsection\label{def:comb}Let $K_d=4\cdot3^{d-1}+(d-1)5^{d-1}+4$, take $\lambda\ge\lambda_d=K_d$, let $\kappa=\lfloor(\lambda/K_d)^{1/(d-1)}\rfloor$ and $p=\kappa^{d-1}$. Then $p\ge\lambda/(2^{d-1}K_d)$. Take $s\ge s_d=2(d+2)$, $n\ge\lambda s^d$ and $Q=\lfloor(n/(2p))^{1/d}\rfloor$. Since $K_d\ge2^{d+1}$ we have $2p\le 2^{-d}\lambda$, so $(n/(2p))^{1/d}\ge 2s$ and $Q\ge s$. The \emph{base} is the grid of points of $\kappa^{-1}\Z^{d-1}$ in $[0,Q)^{d-1}$, with edges of length $1/\kappa$ between neighbours. It has $pQ^{d-1}$ points. From each base point $a$ a \emph{tooth} of $Q$ unit edges runs from $(a,0)$ to $(a,Q)$. This uses $pQ^{d-1}(Q+1)\le 2pQ^d\le n$ vertices; add the rest as a path of unit edges leaving the base point $0$ in the direction of the negative first axis.
+
+The graph is $K_dp$-low-density. Edges are no longer than $1$, so let a ball have radius $t\le1$. It meets at most $3^{d-1}p$ teeth, in at most $4$ edges each. Base edges count only if $t\le1/\kappa$, and then at most $(d-1)5^{d-1}$ of them meet the ball. At most $4$ edges of the added path meet it.
+
+\leavevmode\phantomsection\label{def:Delta}Let $\Delta=\lfloor(d+1)Q/s\rfloor+1$, and let $M$ be the set of tooth vertices $(a,h)$ with $h$ a positive multiple of $\Delta$. Its members are at least $\Delta$ apart, and at most $(d+1)Q$ apart: go down one tooth, across the base and up the other. Since $(d+1)Q<s\Delta$, a pair $(A,B)$ covering two points of $M$ has $\diam A,\diam B<\Delta$. So it covers only one pair of points of $M$, and there are at least $\binom{|M|}2\ge|M|^2/4$ pairs. Here $\Delta\le(d+2)Q/s\le Q/2$, so $|M|\ge pQ^{d-1}\cdot Q/(2\Delta)\ge pQ^{d-1}s/(2(d+2))$. Finally $pQ^d\ge n/2^{d+1}$ and
+\[
+ p^2Q^{2d-2}=p^{2/d}\,(pQ^d)^{2-2/d}\ge p^{2/d}\,(n/2^{d+1})^{2-2/d}.\qedhere
+\]
+\end{proof}
+
+\section{Consequences}\label{sec:s5}
+
+\subsection{A distance oracle}
+\leavevmode\phantomsection\label{def:Phi}Let $\Phi\ge1$ be the ratio of the largest to the smallest distance $\delta_G$ between distinct vertices.
+
+\begin{corollary}\label{cor:oracle}
+For $0<\varepsilon\le1$, a connected $\tau$-lanky geometric graph in $\R^d$ has a data structure of $O_d\bigl(\tau^{2/d}\varepsilon^{-2}\log(2/\varepsilon)\,n^{2-2/d}\bigr)$ words which, given distinct vertices $u,v$, returns a number within a factor $1\pm\varepsilon$ of $\delta_G(u,v)$ in time $O(\log(2\Phi/\varepsilon))$. In the plane the space is linear in $n$.
+\end{corollary}
+\begin{proof}
+Take $s=1/\varepsilon$ and the nets of Section~\ref{sec:s2} with $b$ a constant factor below the smallest distance divided by $T$. For every vertex store the first scale at which it leaves the nets, and its parent at that scale. For every pair $(A_r(x),A_r(y))$ of Lemma~\ref{lem:products} store $\delta_G(x,y)$ in a hash table with constant lookup time, under the key $(r,\{x,y\})$. The space is as claimed by Theorem~\ref{thm:upper}. Given $u,v$, go up through the scales, replacing each representative by its parent when it leaves the net, and stop at the first key found. This is the scale of the pair containing $\{u,v\}$. There $|\delta_G(u,v)-\delta_G(x,y)|\le4r$ and $\delta_G(u,v)\ge 4sr$. There are $O(\log(2\Phi/\varepsilon))$ scales up to the one at which only one point remains.
+\end{proof}
+
+For example, take the path of Figure~\ref{fig:nets} with $\varepsilon=1$ and the pair $\{1,10\}$, marked in Figure~\ref{fig:part}. Up to scale $\frac12$ the representatives are $1$ and $10$, and no key is found. At scale $1$ they are $0$ and $10$, whose key is stored, so the answer is $10$; the true distance is $9$.
+
+Gudmundsson and Wong \cite[Theorem~14]{GW} have query time $O(1)$ and space $O(n\lambda^2\varepsilon^{-4}\log n)$ in the plane. Corollary~\ref{cor:oracle} saves a logarithm in space and pays in query time.
+
+\subsection{A construction, and another class}
+Har-Peled, Raichel and Robson \cite[Theorem~2.14]{HRR} compute in polynomial time, for any finite metric and any $s>1$, an $s$-WSPD (a cover) whose size is at most a constant times that of every $33s$-WSPD. With Theorem~\ref{thm:upper} applied at separation $33s$, their algorithm produces $O_d(\tau^{2/d}s^2\log(2+s)\,n^{2-2/d})$ pairs on lanky graphs, without knowing $\tau$.
+
+Gudmundsson and Wong also ask whether their results extend to graphs of constant crossing degeneracy \cite[Section~7]{GW}. For the decomposition the answer is no: the star with unit edges to $n-1$ points of the unit circle has no crossings, and every $s$-WSPD with $s>1$ has at least $\binom{n-1}2$ pairs.
+
+\section{Open problems}\label{sec:s6}
+\begin{problem}
+Is there a $(1+\varepsilon)$-approximate distance oracle of linear size and constant query time for low-density plane graphs? \emph{Where the proof stops.} Our table is indexed by the scale of the pair, and a query does not know $\delta_G(u,v)$, even roughly, so it walks up the scales. For unit-disk graphs \cite[Section~6]{BGW} locates the scale with a plane spanner and tools for planar graphs. A low-density graph need not be planar.
+\end{problem}
+\begin{problem}
+Does a low-density plane graph have a tree cover with $O_\varepsilon(1)$ trees and distortion $1+\varepsilon$ \cite[Section~5.8.1]{D}? \emph{Where the proof stops.} At one scale a net point can have arbitrarily many close net points, as at the tips of a comb. Only the total over a cube is controlled, so the pairs of one scale cannot be split into a bounded number of matchings.
+\end{problem}
+\begin{problem}
+Can a decomposition of size $O_{\lambda,s}(n)$ be computed in near-linear time? \emph{Where the proof stops.} The pass test needs distances between net points. The reserved prefixes enter only the analysis and give no fast way to find the close pairs. A net hierarchy can be built quickly \cite[Lemma~32]{GW}, but the test remains.
+\end{problem}
+\begin{problem}
+For $d\ge3$, is the worst-case size $O(\lambda^{2/d}s^2n^{2-2/d})$, without $\log s$? \emph{Where the proof stops.} Superadditivity bounds each of the $q=O(\log s)$ groups of scales by $n^{2-2/d}$ on its own, and nothing bounds two groups together. In the plane the hierarchy of Section~\ref{sec:s41} makes all scales contribute equally. The analogous $2^d$-ary hierarchy for $d\ge3$ has its contribution concentrated at the top scales.
+\end{problem}
+\begin{problem}
+What is the worst-case size in the plane when $n<\lambda s^4$? \emph{Where the proof stops.} One copy of the tree in Section~\ref{sec:s41} has order $ps^4$ vertices: order $s^2$ copies of $B_0$, which give it order $\log s$ levels, each copy of $B_0$ with order $ps^2$ vertices. With fewer vertices the construction loses levels or tooth length, and our upper bound does not improve when $n$ is small.
+\end{problem}
+
+\section*{Code and data availability}
+\par\begingroup\raggedright The source of this paper is at \url{https://github.com/yspennstate/wspd-lanky-geometric-graphs}. No data set is used and the proofs involve no computation. The method of Math Brain is described, with worked examples, at \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo,Atlas}.\par\endgroup
+\section*{Acknowledgments and funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (ISF) (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+This paper is part of a research program on which artificial intelligence (AI) agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Competing interests}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\section*{\Large Declaration of generative AI and AI-assisted technologies}
+OpenAI Codex proposed a proof of the planar upper bound for low-density graphs, with the reserved prefixes, the grouping of scales and the packing bound for one square. Claude (Anthropic) checked it against the literature, extended it to lanky graphs and to higher dimensions, proved the lower bounds and the consequences of Section~\ref{sec:s5}, and wrote the text. The results rest on the work of Gudmundsson and Wong \cite{GW}, who raised the question and bounded clusters by disjoint path prefixes; of de Berg, Gudmundsson and Wong \cite{BGW}, whose reservation argument and antenna construction are adapted here; and of Har-Peled, Raichel and Robson \cite{HRR}, whose net hierarchy reduction is used. The proofs have no formal certification.
+
+The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{BGW} M. de Berg, J. Gudmundsson and S. Wong. A well-separated pair decomposition of linear size for unit-disk graphs. \arx{2611.24295}v1, 2026.
+\bibitem{DGRSW} L. Deryckere, J. Gudmundsson, A. van Renssen, Y. Sha and S. Wong. A WSPD, separator and small tree cover for $c$-packed graphs. \arx{2505.06884}, 2025.
+\bibitem{dyn} S. de Berg, I. van der Hoog, E. Rotenberg and J. M. Vistisen. Near-tight dynamic well-separated pair decompositions on grids and unit disk graphs. \arx{2612.30603}v1, 2026.
+\bibitem{Gao} J. Gao. A linear-size well-separated pair decomposition for unit disk graphs. \arx{2611.22049}v1, 2026.
+\bibitem{GW} J. Gudmundsson and S. Wong. A well-separated pair decomposition for low density graphs. \arx{2411.08204}v2, 2025. Numbering and page refer to this version.
+\bibitem{HRR} S. Har-Peled, B. Raichel and E. W. Robson. Well-separated pairs decomposition revisited. \arx{2509.05997}v1, 2025.
+\bibitem{D} M. L\"offler, E. Oh, J. M. Phillips and A. Weinberger (editors). Computational Geometry (Dagstuhl Seminar 25201). \emph{Dagstuhl Reports} 15(5):64--95. \doi{10.4230/DagRep.15.5.64}.
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}.
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+\bibitem{Atlas} Y. Shmalo, \emph{Math Brain research atlas}. \url{https://yspennstate.github.io/math-brain/}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{sec:notation}
+
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.245\linewidth}>{\raggedright\arraybackslash}p{.505\linewidth}cc@{}}
+\toprule
+Symbol or convention & Meaning & Section & Definition\\
+\midrule
+\endhead
+$d,\R^d,\Z,\|\cdot\|$ & Dimension, Euclidean space, integers, Euclidean norm. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[2pt]
+$G,V,E,n$ & Geometric graph, vertices, edges, number of vertices. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[2pt]
+$u,v,e,\ell(e)$ & Vertices, an edge and its length. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[2pt]
+$\delta_G,\delta_{\mathsf T},\delta$ & Shortest-path distance in $G$, in $\mathsf T$, and in the graph at hand. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[2pt]
+$\lambda,\tau,\rho$ & Density and lankiness parameters; radius in their definitions. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:lanky]{p.~\pageref*{def:lanky}}}\\[2pt]
+$s,A,B,\diam$ & Separation, the two sides of a pair, diameter in $\delta_G$. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:wspd]{p.~\pageref*{def:wspd}}}\\[2pt]
+$\delta_G(A,B)$ & Smallest distance between the two sides. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:wspd]{p.~\pageref*{def:wspd}}}\\[2pt]
+partition, cover & Each pair of vertices is covered exactly once, or at least once. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:wspd]{p.~\pageref*{def:wspd}}}\\[2pt]
+$c_d,c,c'_d,s_d,\lambda_d$ & Constants of the three theorems. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:cd]{p.~\pageref*{def:cd}}}\\[2pt]
+$O_d,O_\varepsilon,O_{\lambda,s}$ & Constants in $O(\cdot)$ may depend on the subscript. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:cd]{p.~\pageref*{def:cd}}}\\[2pt]
+$T,C$ & Pass threshold $4(s+1)$ and counting radius factor $8s+12$. & \hyperref[sec:s2]{\S\ref*{sec:s2}} & \mbox{\hyperref[def:TC]{p.~\pageref*{def:TC}}}\\[2pt]
+$b,j,r,X_r$ & Smallest scale, scale index, scale $2^jb$, its net. In Section~\ref{sec:s4}, $j$ is a level. & \hyperref[sec:s2]{\S\ref*{sec:s2}} & \mbox{\hyperref[def:X]{p.~\pageref*{def:X}}}\\[2pt]
+$x,y,z,A_r(x)$ & Net points and the descendants of $x$. & \hyperref[sec:s2]{\S\ref*{sec:s2}} & \mbox{\hyperref[def:A]{p.~\pageref*{def:A}}}\\[2pt]
+parent, pass, fail & Link to the next scale; the separation test. & \hyperref[sec:s2]{\S\ref*{sec:s2}} & \mbox{\hyperref[def:X]{p.~\pageref*{def:X}}}\\[2pt]
+$e_r,a_r$, active & Number of close pairs and of active net points. & \hyperref[sec:s2]{\S\ref*{sec:s2}} & \mbox{\hyperref[def:er]{p.~\pageref*{def:er}}}\\[2pt]
+$h$ & Least integer with $2^h>2C$. & \hyperref[sec:s2]{\S\ref*{sec:s2}} & \mbox{\hyperref[def:h]{p.~\pageref*{def:h}}}\\[2pt]
+$q$, group & Number of groups of scales. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:q]{p.~\pageref*{def:q}}}\\[2pt]
+$\pi_{r,x},P_{r,x}$ & Chosen path and reserved prefix. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:P]{p.~\pageref*{def:P}}}\\[2pt]
+near, far & Whether a centre is within $r/4$ of earlier reserved vertices. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:P]{p.~\pageref*{def:P}}}\\[2pt]
+$y^*$ & Reserved vertex chosen for a near centre $y$. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:star]{p.~\pageref*{def:star}}}\\[2pt]
+$S,S',w,k_S,m_S$ & Cubes, their side $Cr$, far centres in $S$ and their reserved vertices. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:S]{p.~\pageref*{def:S}}}\\[2pt]
+$k,m$ & $k_S,m_S$ for a fixed cube. In Section~\ref{sec:s4}, $k$ indexes blocks. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:km]{p.~\pageref*{def:km}}}\\[2pt]
+$v^+$, value, $N(t),t,t_0$ & Next vertex, capped edge length, count of values at least $t$, thresholds. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:N]{p.~\pageref*{def:N}}}\\[2pt]
+$K,\nu$ & Bound on weight divided by length; path size in the counterexample. & \hyperref[sec:s3]{\S\ref*{sec:s3}} & \mbox{\hyperref[def:K]{p.~\pageref*{def:K}}}\\[2pt]
+$p,J,Q$ & Teeth per unit length or volume, number of levels, tooth length ($Q=2^J$ in the plane). & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:Q]{p.~\pageref*{def:Q}}}\\[2pt]
+$\mathsf T,B_k$, root, backbone, tooth, connector & The planar lower-bound tree and its parts. & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:B]{p.~\pageref*{def:B}}}\\[2pt]
+$W_k,H_k$ & Half-width and height of $B_k$. & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:WH]{p.~\pageref*{def:WH}}}\\[2pt]
+$M_j$ & Selected points with spacing $2^j$. & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:M]{p.~\pageref*{def:M}}}\\[2pt]
+$F_j$ & Selected pairs at level $j$. & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:F]{p.~\pageref*{def:F}}}\\[2pt]
+$R_k$ & Largest distance from the root of $B_k$. & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:R]{p.~\pageref*{def:R}}}\\[2pt]
+$\mu$ & Number of copies of $\mathsf T$. & \hyperref[sec:s41]{\S\ref*{sec:s41}} & \mbox{\hyperref[def:mu]{p.~\pageref*{def:mu}}}\\[2pt]
+$K_d,\kappa,a,h$, base & Density constant, base refinement, base point and height on a tooth. & \hyperref[sec:s42]{\S\ref*{sec:s42}} & \mbox{\hyperref[def:comb]{p.~\pageref*{def:comb}}}\\[2pt]
+$\Delta,M$ & Spacing and set of selected points in the comb. & \hyperref[sec:s42]{\S\ref*{sec:s42}} & \mbox{\hyperref[def:Delta]{p.~\pageref*{def:Delta}}}\\[2pt]
+$\varepsilon,\Phi$ & Accuracy (separation $1/\varepsilon$) and spread of the graph metric. & \hyperref[sec:s5]{\S\ref*{sec:s5}} & \mbox{\hyperref[def:Phi]{p.~\pageref*{def:Phi}}}\\[2pt]
+\bottomrule
+$O(\cdot)$, $\Omega$, $\Theta$, $i$ & Upper, lower and two-sided order bounds; a generic integer index. & \hyperref[sec:s1def]{\S\ref*{sec:s1def}} & \mbox{\hyperref[def:G]{p.~\pageref*{def:G}}}\\[2pt]
+\end{longtable}
+\end{document}
